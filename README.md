@@ -1,5 +1,7 @@
 # keyman
 
+[![CI](https://github.com/luuchorocha/keyman/actions/workflows/ci.yml/badge.svg)](https://github.com/luuchorocha/keyman/actions/workflows/ci.yml)
+
 `keyman` is a POSIX shell TUI for managing SSH and GPG keys from the terminal.
 
 It provides a menu-driven interface for listing keys, inspecting details, creating new keys, exporting public keys, and deleting local keys when needed.
@@ -138,3 +140,12 @@ Show installer help:
 - UI output is written to the terminal, while function return values stay on standard output so command substitution remains safe.
 - Destructive actions are guarded by confirmation prompts.
 - SSH key deletion is restricted to files inside `SSH_DIR`.
+
+## Development
+
+Run the test suite with `make test`. Optional ShellCheck validation is available
+with `make check`. See [CONTRIBUTING.md](CONTRIBUTING.md) for development details.
+
+## License
+
+keyman is released under the [MIT License](LICENSE).

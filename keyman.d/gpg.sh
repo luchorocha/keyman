@@ -236,7 +236,7 @@ gpg_menu() {
   while :; do
     ui_screen "GPG Keys"
     ui_println ""
-    ui_menu_row "1" "Show key details" "Inspect metadata, fingerprint, and public key"
+    ui_menu_row "1" "List keys" "Inspect metadata, fingerprint, and public key"
     ui_menu_row "2" "Create a new key" "Launch GPG's interactive key generation flow"
     ui_menu_row "3" "Delete a key" "Remove a local signing key after confirmation"
     ui_println ""

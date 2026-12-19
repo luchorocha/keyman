@@ -15,7 +15,7 @@ parse_arguments() {
                 exit 0
                 ;;
             *)
-                printf 'error: unknown option: %s\nRun: %s --help\n' "$1" "$0" >&2
+                printf 'error: unknown option: %s\nRun: %s --help\n' "$arg" "$0" >&2
                 exit 2
                 ;;
         esac

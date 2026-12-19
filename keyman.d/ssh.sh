@@ -58,6 +58,27 @@ ssh_normalize_key_paths() {
   printf '%s|%s' "$pub" "$priv"
 }
 
+ssh_canonical_path() {
+  path="$1"
+  dir="$(dirname "$path")"
+  base="$(basename "$path")"
+  if [ -d "$dir" ]; then
+    resolved_dir="$(CDPATH= cd "$dir" 2>/dev/null && pwd -P)" || resolved_dir="$dir"
+  else
+    resolved_dir="$dir"
+  fi
+  printf '%s/%s' "$resolved_dir" "$base"
+}
+
+ssh_path_is_inside_dir() {
+  path="$1"
+  dir="$2"
+  case "$path" in
+    "$dir"|"$dir"/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # Print the fingerprint of an SSH public key file.
 # Tries SHA256 first, falls back to default hash if unavailable.
 ssh_print_fingerprint() {
@@ -226,14 +247,16 @@ ssh_remove_pair() {
 
   # Security: Validate paths are within SSH_DIR to prevent accidental deletion
   # of files outside the expected directory (path traversal protection).
-  case "$pub" in
-    "$SSH_DIR"/*) : ;;  # Safe - inside SSH_DIR
-    *) ui_screen "SSH · Delete Key Pair"; warn "Refusing to delete outside SSH_DIR: $pub"; pause; return 1 ;;
-  esac
-  case "$priv" in
-    "$SSH_DIR"/*) : ;;  # Safe - inside SSH_DIR
-    *) ui_screen "SSH · Delete Key Pair"; warn "Refusing to delete outside SSH_DIR: $priv"; pause; return 1 ;;
-  esac
+  ssh_dir_abs="$(ssh_canonical_path "$SSH_DIR")"
+  pub="$(ssh_canonical_path "$pub")"
+  priv="$(ssh_canonical_path "$priv")"
+  if ! ssh_path_is_inside_dir "$pub" "$ssh_dir_abs" ||
+     ! ssh_path_is_inside_dir "$priv" "$ssh_dir_abs"; then
+    ui_screen "SSH · Delete Key Pair"
+    warn "Refusing to delete outside SSH_DIR."
+    pause
+    return 1
+  fi
 
   ui_screen "SSH · Delete Key Pair"
 
@@ -303,9 +326,9 @@ ssh_menu() {
   while :; do
     ui_screen "SSH Keys"
     ui_println ""
-    ui_menu_row "1" "Show key details" "Inspect paths, fingerprint, and public key"
-    ui_menu_row "2" "Delete a key pair" "Remove a key pair inside SSH_DIR"
-    ui_menu_row "3" "Create a new key pair" "Run ssh-keygen with guided defaults"
+    ui_menu_row "1" "List keys" "Inspect paths, fingerprint, and public key"
+    ui_menu_row "2" "Create a new key pair" "Run ssh-keygen with guided defaults"
+    ui_menu_row "3" "Delete a key pair" "Remove a key pair inside SSH_DIR"
     ui_println ""
     ui_println "  ${C_DIM}0${C_RST}  ${C_DIM}|${C_RST}  ${C_DIM}Back${C_RST}"
     ui_println ""
@@ -315,8 +338,8 @@ ssh_menu() {
 
     case "$REPLY" in
       1) ssh_show_details ;;
-      2) ssh_remove_pair ;;
-      3) ssh_create_key_interactive ;;
+      2) ssh_create_key_interactive ;;
+      3) ssh_remove_pair ;;
       0) return 0 ;;
       *)
         warn "Unknown option."
